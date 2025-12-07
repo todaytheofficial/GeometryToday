@@ -1,0 +1,364 @@
+/* style.css */
+
+:root {
+    --color-dark: #0b0c10;
+    --color-primary: #00d2ff; /* Неоновый синий */
+    --color-secondary: #45a29e; /* Бирюзовый */
+    --color-text: #c5c6c7;
+    --color-accent: #66fcf1;
+    --color-danger: #ff0055;
+    --color-background: #1f2833;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Orbitron', sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+/* --- Основные экраны --- */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- Кнопки и формы --- */
+button {
+    font-family: 'Orbitron', sans-serif;
+    padding: 10px 20px;
+    margin: 10px 0;
+    cursor: pointer;
+    border: 3px solid var(--color-primary);
+    background-color: var(--color-dark);
+    color: var(--color-primary);
+    font-size: 1.2rem;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    box-shadow: 0 0 5px var(--color-primary);
+}
+
+button:hover {
+    background-color: var(--color-primary);
+    color: var(--color-dark);
+    box-shadow: 0 0 10px var(--color-primary);
+}
+
+.btn-main {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    box-shadow: 0 0 5px var(--color-accent);
+    font-size: 1.5rem;
+    padding: 15px 30px;
+}
+.btn-main:hover {
+    background-color: var(--color-accent);
+    color: var(--color-dark);
+}
+
+.btn-secondary {
+    border-color: var(--color-secondary);
+    color: var(--color-secondary);
+    box-shadow: 0 0 5px var(--color-secondary);
+    width: 250px;
+}
+.btn-secondary:hover {
+    background-color: var(--color-secondary);
+    color: var(--color-dark);
+}
+
+.btn-back {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-color: var(--color-text);
+    color: var(--color-text);
+    box-shadow: none;
+}
+.btn-back:hover {
+    background-color: var(--color-text);
+    color: var(--color-dark);
+}
+
+/* --- Вход/Регистрация --- */
+.login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 40px;
+    background-color: var(--color-background);
+    border: 2px solid var(--color-primary);
+    box-shadow: 0 0 20px var(--color-primary);
+}
+
+.login-container h1 {
+    color: var(--color-primary);
+    margin-bottom: 20px;
+}
+
+input[type="text"], input[type="password"] {
+    padding: 10px;
+    width: 250px;
+    background-color: var(--color-dark);
+    border: 1px solid var(--color-secondary);
+    color: var(--color-text);
+    font-size: 1rem;
+    font-family: inherit;
+}
+.error-text {
+    color: var(--color-danger);
+    font-size: 0.9rem;
+}
+
+/* --- Меню --- */
+.header {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-bottom: 1px solid var(--color-secondary);
+}
+
+.player-info {
+    font-size: 1.1rem;
+    color: var(--color-accent);
+}
+
+.btn-logout {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    box-shadow: none;
+}
+.btn-logout:hover {
+    background-color: var(--color-danger);
+    color: white;
+}
+
+.menu-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: -100px; /* Центрирование */
+}
+
+/* --- Уровни --- */
+#levels-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    max-width: 80%;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.level-card {
+    width: 200px;
+    padding: 15px;
+    border: 3px solid; /* Цвет задается через JS */
+    background-color: var(--color-dark);
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+.level-card button {
+    font-size: 1rem;
+    padding: 5px 10px;
+    margin-top: 10px;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* --- Магазин --- */
+#shop-screen h2 {
+    margin-bottom: 20px;
+    color: var(--color-accent);
+}
+
+.shop-tabs {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    border: none;
+    background: none;
+    color: var(--color-text);
+    border-bottom: 2px solid transparent;
+    margin: 0 10px;
+    padding: 5px 15px;
+    font-size: 1rem;
+    box-shadow: none;
+}
+
+.tab-button.active {
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-primary);
+}
+
+.shop-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    max-width: 900px;
+    justify-content: center;
+    padding-bottom: 80px;
+    overflow-y: auto;
+    max-height: 80%;
+}
+
+.shop-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 120px;
+    padding: 10px;
+    background-color: var(--color-dark);
+    border: 2px solid var(--color-secondary);
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+.shop-item:hover {
+    transform: scale(1.05);
+}
+.shop-item.owned {
+    border-color: var(--color-accent);
+}
+
+.icon-preview, .icon-preview-mini, .ship-preview {
+    margin-bottom: 10px;
+    border: 1px solid var(--color-text);
+}
+.color-preview {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 10px;
+    border: 2px solid var(--color-text);
+}
+
+/* --- Лидерборд --- */
+#leaderboard-table {
+    width: 70%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+#leaderboard-table th, #leaderboard-table td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-secondary);
+}
+
+#leaderboard-table th {
+    background-color: var(--color-dark);
+    color: var(--color-primary);
+}
+
+/* --- Игровой UI и Пауза --- */
+#gameCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.game-ui {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+}
+
+.game-info {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 800px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 50;
+    padding: 10px;
+}
+
+.progress-container {
+    flex-grow: 1;
+    height: 20px;
+    background-color: var(--color-dark);
+    border: 2px solid var(--color-primary);
+    position: relative;
+}
+
+.progress-bar {
+    height: 100%;
+    background-color: var(--color-primary);
+    transition: width 0.1s linear;
+}
+
+.progress-percent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--color-dark);
+    font-weight: bold;
+    font-size: 0.9rem;
+    text-shadow: 0 0 2px var(--color-accent);
+}
+
+.attempt-info {
+    margin-left: 20px;
+    font-size: 1.1rem;
+    color: var(--color-accent);
+}
+
+.btn-pause {
+    margin-left: 20px;
+    padding: 5px 10px;
+    font-size: 1rem;
+    width: 50px;
+    height: 30px;
+}
+
+.pause-container {
+    padding: 50px;
+    background-color: var(--color-background);
+    border: 3px solid var(--color-danger);
+    box-shadow: 0 0 20px var(--color-danger);
+    text-align: center;
+}
+.pause-container h2 {
+    color: var(--color-danger);
+}
