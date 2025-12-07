@@ -1,4 +1,4 @@
-// server.js (Финальная версия для Sequelize/SQLite)
+// server.js 
 
 require('dotenv').config();
 const express = require('express');
@@ -9,28 +9,29 @@ const User = require('./userModel');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD; // Берем пароль из .env
 
 // Middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // --- Хелпер для форматирования данных пользователя ---
-// Получает объект Sequelize и форматирует его для отправки клиенту
 const formatUserData = (user) => {
-    // Используем user.get() для получения чистых значений (включая геттеры/сеттеры)
+    // Получаем чистые значения из объекта Sequelize
     const data = user.get({ plain: true }); 
     
     return {
         username: data.username,
         stats: {
-            diamonds: data.diamonds,
+            diamonds: data.diamonds, // Sequelize хранит их как плоские поля
             coins: data.coins
         },
-        // Массивы уже правильно преобразованы геттерами в userModel.js
+        // Скины и обводка
         currentSkin: data.currentSkin,
         currentColor: data.currentColor,
         currentStroke: data.currentStroke,
         currentShipSkin: data.currentShipSkin,
+        // Разблокированные списки (преобразованы геттерами в userModel.js)
         unlockedSkins: data.unlockedSkins,
         unlockedColors: data.unlockedColors,
         unlockedStrokes: data.unlockedStrokes,
@@ -39,9 +40,7 @@ const formatUserData = (user) => {
     };
 };
 
-// --- API Эндпоинты ---
-
-// 1. АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
+// --- 1. АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ ---
 app.post('/api/auth/login', async (req, res) => {
     const { username, password } = req.body;
     if (!username || !password) {
@@ -79,7 +78,7 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 
-// 2. ЛИДЕРБОРД
+// --- 2. ЛИДЕРБОРД ---
 app.get('/api/leaderboard', async (req, res) => {
     try {
         const topPlayers = await User.findAll({
@@ -91,7 +90,7 @@ app.get('/api/leaderboard', async (req, res) => {
             limit: 10
         });
 
-        // В Sequelize статистика хранится как отдельные поля, а не вложенный объект 'stats'
+        // Форматируем для клиента
         const formattedPlayers = topPlayers.map(p => ({
             username: p.username,
             diamonds: p.diamonds,
@@ -105,7 +104,7 @@ app.get('/api/leaderboard', async (req, res) => {
     }
 });
 
-// 3. АДМИН-ФУНКЦИИ (Выдача алмазов)
+// --- 3. АДМИН-ФУНКЦИИ (Выдача алмазов) ---
 app.post('/api/admin/give-diamonds', async (req, res) => {
     const { targetUsername, amount } = req.body;
     const adminUsername = req.headers['x-admin-user']; 
@@ -133,14 +132,13 @@ app.post('/api/admin/give-diamonds', async (req, res) => {
 });
 
 
-// 4. ОБНОВЛЕНИЕ ДАННЫХ ИГРОКА (Скины/Статистика)
+// --- 4. ОБНОВЛЕНИЕ ДАННЫХ ИГРОКА (Скины/Статистика) ---
 app.post('/api/user/update', async (req, res) => {
     const { username, updates } = req.body;
     if (!username) return res.status(400).json({ message: "Требуется имя пользователя." });
 
     try {
-        // Mongoose позволяет обновлять вложенные объекты. Sequelize требует плоский объект.
-        // Мы предполагаем, что обновления приходят в плоском формате (например: { diamonds: 100, currentSkin: 'new' })
+        // Обновляем данные. Sequelize автоматически обрабатывает массивы/JSON через сеттеры в userModel
         const [rowsAffected] = await User.update(updates, { 
             where: { username }
         });
@@ -159,13 +157,11 @@ app.post('/api/user/update', async (req, res) => {
 });
 
 
-// Автоматическое создание админ-аккаунта (БЕЗОПАСНОСТЬ)
+// Автоматическое создание админ-аккаунта
 async function createAdminUser() {
     const adminUsername = 'Today_Idk';
-    // Пароль берется из .env, чтобы не хардкодить его в коде
-    const adminPassword = process.env.ADMIN_PASSWORD; 
     
-    if (!adminPassword) {
+    if (!ADMIN_PASSWORD) {
         console.warn("⚠️ ВНИМАНИЕ: Переменная ADMIN_PASSWORD не найдена в .env. Администратор не будет создан!");
         return;
     }
@@ -173,7 +169,7 @@ async function createAdminUser() {
     let adminUser = await User.findOne({ where: { username: adminUsername } });
 
     if (!adminUser) {
-        const hashedPassword = await bcrypt.hash(adminPassword, 10);
+        const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 10);
         await User.create({
             username: adminUsername,
             password: hashedPassword,
@@ -183,7 +179,6 @@ async function createAdminUser() {
         });
         console.log(`Администратор ${adminUsername} создан с паролем из .env.`);
     } else if (!adminUser.isAdmin) {
-        // Обновляем статус, если пользователь существует, но не имеет админки
         await User.update({ isAdmin: true }, { where: { username: adminUsername } });
         console.log(`Администратору ${adminUsername} выдана админка.`);
     }
@@ -193,7 +188,7 @@ async function createAdminUser() {
 sequelize.sync({ force: false })
     .then(async () => {
         console.log('SQLite: Соединение установлено. Модели синхронизированы.');
-        await createAdminUser(); // Создаем админа после синхронизации
+        await createAdminUser(); 
         app.listen(PORT, () => {
             console.log(`Сервер запущен на http://localhost:${PORT}`);
         });

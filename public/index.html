@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Geometry Today</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css"> 
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -35,39 +35,49 @@
             <button class="btn-main" onclick="openLevels()">ИГРАТЬ</button>
             <button class="btn-secondary" onclick="openShop()">МАГАЗИН</button>
             <button class="btn-secondary" onclick="openLeaderboard()">ЛИДЕРБОРД</button>
-            </div>
+        </div>
     </div>
 
     <div id="levels-screen" class="screen hidden">
         <h2>Выберите Уровень</h2>
         <div id="levels-container">
-            </div>
+        </div>
         <button class="btn-back" onclick="backToMenu()">← Назад</button>
     </div>
 
     <div id="shop-screen" class="screen hidden">
         <h2>Магазин Иконок</h2>
+        
+        <div class="color-picker-section">
+            <h3>🎨 Редактор Цвета</h3>
+            <input type="color" id="custom-color-picker" value="#00d2ff">
+            <button class="btn-secondary" onclick="setCustomColor()">СОХРАНИТЬ ЦВЕТ</button>
+        </div>
+
         <div id="shop-categories" class="shop-tabs">
-            </div>
+            <button data-category="skins" class="active">Квадраты</button>
+            <button data-category="ships">Корабли</button>
+            <button data-category="strokes">Обводка</button>
+        </div>
         <div id="shop-container" class="shop-grid">
-            </div>
+        </div>
         <button class="btn-back" onclick="backToMenu()">← Назад</button>
     </div>
     
     <div id="leaderboard-screen" class="screen hidden">
         <h2>🏆 Лидерборд</h2>
-     <table id="leaderboard-table">
-    <thead>
-        <tr>
-            <th>#</th>
-            <th>Игрок</th>
-            <th>💎 Алмазы</th>
-            <th>🟡 Монеты</th>
-        </tr>
-    </thead>
-    <tbody>
-        </tbody>
-</table>
+        <table id="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Игрок</th>
+                    <th>💎 Алмазы</th>
+                    <th>🟡 Монеты</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
         <button class="btn-back" onclick="backToMenu()">← Назад</button>
     </div>
 

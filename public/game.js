@@ -6,7 +6,7 @@ const API_URL = '/api';
 let gameState = {
     // UI state
     currentScreen: 'login-screen',
-    loggedInUser: null, // Здесь хранятся данные пользователя
+    loggedInUser: null, 
     
     // Game state
     isRunning: false,
@@ -14,7 +14,7 @@ let gameState = {
     levelData: null,
     currentAttempt: 1,
 
-    // Player settings (извлекаются из loggedInUser.skins)
+    // Player settings 
     player: {
         x: 50,
         y: 650,
@@ -33,46 +33,67 @@ let gameState = {
 
 // --- Игровой Canvas и Контекст ---
 const canvas = document.getElementById('gameCanvas');
-// Проверка на существование canvas, так как он находится внутри #game-ui
 if (canvas) {
     var ctx = canvas.getContext('2d');
     canvas.width = 1280;
     canvas.height = 720;
 } else {
-    // В случае, если game.js загружается до DOM, или canvas не найден
     console.error("Canvas element not found!");
 }
+const groundY = 680; 
 
-const groundY = 680; // Положение земли
-
-// --- Объекты Уровней (Пример) ---
+// --- Объекты Уровней (СЛОЖНЫЕ УРОВНИ) ---
 const LEVELS = [
-    { id: 1, name: "Stereo Madness", difficulty: "Easy", length: 2000, objects: [{ x: 500, y: groundY - 30, w: 30, h: 30, type: 'spike' }, { x: 700, y: groundY - 60, w: 30, h: 60, type: 'block' },] },
-    { id: 2, name: "Back on Track", difficulty: "Normal", length: 3000, objects: [{ x: 600, y: groundY - 30, w: 30, h: 30, type: 'spike' }, { x: 900, y: groundY - 60, w: 60, h: 60, type: 'block' },] }
+    { id: 1, name: "Training Ground", difficulty: "Easy", length: 1500, objects: [
+        { x: 500, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+        { x: 750, y: groundY - 60, w: 60, h: 60, type: 'block' },
+        { x: 1000, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+    ] },
+    { id: 2, name: "Rage Zone", difficulty: "Normal", length: 3000, objects: [
+        { x: 500, y: groundY - 60, w: 100, h: 60, type: 'block' },
+        { x: 650, y: groundY - 30, w: 30, h: 30, type: 'spike' },
+        { x: 800, y: groundY - 30, w: 30, h: 30, type: 'spike' },
+        { x: 1200, y: groundY - 120, w: 60, h: 120, type: 'block' },
+        { x: 1260, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+        { x: 1500, y: groundY - 30, w: 90, h: 30, type: 'block' }, 
+        { x: 1600, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+    ] },
+    { id: 3, name: "Insanity", difficulty: "Hard", length: 5000, objects: [
+        { x: 500, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+        { x: 550, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+        { x: 600, y: groundY - 30, w: 30, h: 30, type: 'spike' }, 
+        { x: 900, y: groundY - 60, w: 30, h: 60, type: 'block' },
+        { x: 1100, y: groundY - 90, w: 30, h: 90, type: 'block' },
+        { x: 1300, y: groundY - 30, w: 10, h: 30, type: 'spike' }, 
+        { x: 1320, y: groundY - 30, w: 10, h: 30, type: 'spike' }, 
+        { x: 1340, y: groundY - 30, w: 10, h: 30, type: 'spike' }, 
+    ] },
 ];
 
-// --- Объекты Магазина (Пример) ---
+// --- Объекты Магазина (РАСШИРЕННЫЙ МАГАЗИН) ---
 const SHOP_ITEMS = {
     skins: [
         { id: 'line', name: 'Line', cost: 0, type: 'skin' },
-        { id: 'cube_1', name: 'Cube 1', cost: 50, type: 'skin' },
-        { id: 'cube_2', name: 'Cube 2', cost: 150, type: 'skin' },
+        { id: 'cube_1', name: 'Cube Alpha', cost: 50, type: 'skin' },
+        { id: 'cube_2', name: 'Cube Beta', cost: 150, type: 'skin' },
+        { id: 'cube_3', name: 'Cube Gamma', cost: 300, type: 'skin' },
     ],
-    colors: [
-        { id: '#00d2ff', name: 'Neon Blue', cost: 0, type: 'color' },
-        { id: '#ff0055', name: 'Neon Red', cost: 100, type: 'color' },
-        { id: '#39ff14', name: 'Neon Green', cost: 100, type: 'color' },
+    strokes: [ // Обводка
+        { id: '#000000', name: 'Classic Black', cost: 0, type: 'stroke' },
+        { id: '#ffffff', name: 'Bright White', cost: 50, type: 'stroke' },
+        { id: '#ff0000', name: 'Lava Red', cost: 150, type: 'stroke' },
+        { id: '#00ff00', name: 'Matrix Green', cost: 300, type: 'stroke' },
     ],
-    ships: [
+    ships: [ // Скины кораблей
         { id: 'ship_default', name: 'Basic Ship', cost: 0, type: 'ship' },
-        { id: 'ship_1', name: 'Advanced', cost: 200, type: 'ship' },
+        { id: 'ship_1', name: 'Advanced Fighter', cost: 200, type: 'ship' },
+        { id: 'ship_2', name: 'UFO Disk', cost: 500, type: 'ship' },
     ]
 };
 
 
-// --- UI Утилиты (ИСПРАВЛЕНО: добавлена функция showScreen) ---
+// --- UI Утилиты ---
 function showScreen(screenId) {
-    // Массив всех экранов
     const screens = [
         'login-screen', 'menu-screen', 'levels-screen', 
         'shop-screen', 'leaderboard-screen', 'pause-menu', 
@@ -91,14 +112,8 @@ function showScreen(screenId) {
         targetEl.classList.remove('hidden');
     }
     
-    // Специальный случай: game-ui содержит canvas
-    if (screenId === 'game-ui') {
-        const gameCanvas = document.getElementById('gameCanvas');
-        if (gameCanvas) gameCanvas.style.display = 'block';
-    } else {
-        const gameCanvas = document.getElementById('gameCanvas');
-        if (gameCanvas) gameCanvas.style.display = 'none';
-    }
+    const gameCanvas = document.getElementById('gameCanvas');
+    if (gameCanvas) gameCanvas.style.display = (screenId === 'game-ui') ? 'block' : 'none';
     
     gameState.currentScreen = screenId;
 }
@@ -125,7 +140,6 @@ async function fetchAPI(endpoint, method = 'GET', body = null) {
     try {
         const response = await fetch(`${API_URL}${endpoint}`, options);
         
-        // Ответ 404/500 обрабатываем как ошибку
         if (!response.ok) {
             const errorData = await response.json();
             throw new Error(errorData.message || `HTTP Error ${response.status}`);
@@ -142,7 +156,17 @@ async function fetchAPI(endpoint, method = 'GET', body = null) {
 async function updateUserOnServer(updates) {
     const username = gameState.loggedInUser.username;
     
-    const data = await fetchAPI('/user/update', 'POST', { username, updates });
+    // Преобразуем updates в плоский объект для Sequelize
+    const flatUpdates = {};
+    for (const key in updates) {
+        if (typeof updates[key] === 'object' && updates[key] !== null && !Array.isArray(updates[key])) {
+            Object.assign(flatUpdates, updates[key]);
+        } else {
+            flatUpdates[key] = updates[key];
+        }
+    }
+    
+    const data = await fetchAPI('/user/update', 'POST', { username, updates: flatUpdates }); 
     
     if (data.error) {
         console.error("Ошибка обновления:", data.error);
@@ -164,7 +188,7 @@ async function updateUserOnServer(updates) {
 }
 
 
-// --- Логика Аутентификации ---
+// --- Логика Аутентификации и Меню ---
 
 window.login = async () => {
     const username = document.getElementById('username').value;
@@ -179,7 +203,7 @@ window.login = async () => {
     } else {
         gameState.loggedInUser = data;
         
-        // Инициализация player settings из данных сервера
+        // Инициализация player settings
         gameState.player.color = data.currentColor;
         gameState.player.stroke = data.currentStroke;
         gameState.player.skin = data.currentSkin;
@@ -193,8 +217,6 @@ window.logout = () => {
     gameState.loggedInUser = null;
     showScreen('login-screen');
 };
-
-// --- Логика Меню ---
 
 window.openMenu = () => {
     if (gameState.loggedInUser) {
@@ -232,19 +254,18 @@ window.startGame = (levelId) => {
     gameState.levelData = LEVELS.find(l => l.id === levelId);
     if (!gameState.levelData) return;
 
-    // Сброс состояния игры
     gameState.isRunning = true;
     gameState.isPaused = false;
+    // Сброс позиции и состояния
     gameState.player.x = 50;
     gameState.player.y = groundY - gameState.player.size;
     gameState.player.velocityY = 0;
     gameState.player.isDead = false;
-    // Сброс счетчика, если уровень начинается сначала
     gameState.currentAttempt = 1; 
     document.getElementById('attempt-count').textContent = gameState.currentAttempt;
     
     showScreen('game-ui');
-    gameLoop(); // Запуск игрового цикла
+    gameLoop();
 };
 
 window.exitGame = () => {
@@ -272,7 +293,11 @@ window.pauseGame = () => {
 
 window.openShop = () => {
     showScreen('shop-screen');
-    renderShop('skins'); // По умолчанию показываем скины
+    // Обновляем значение Color Picker на текущий цвет игрока
+    document.getElementById('custom-color-picker').value = gameState.loggedInUser.currentColor;
+    
+    renderShop('skins'); 
+    
     // Настройка обработчиков вкладок
     document.querySelectorAll('#shop-categories button').forEach(button => {
         button.onclick = () => {
@@ -283,12 +308,28 @@ window.openShop = () => {
     });
 };
 
+// Функция: Установка пользовательского цвета
+window.setCustomColor = async () => {
+    const newColor = document.getElementById('custom-color-picker').value;
+    
+    const data = await updateUserOnServer({ currentColor: newColor });
+
+    if (data) {
+        alert(`Цвет обновлен на ${newColor}!`);
+        gameState.player.color = newColor;
+        // Перерисовывать магазин не обязательно, но если мы на экране магазина, это обновит предпросмотр обводки
+        if (gameState.currentScreen === 'shop-screen') {
+            const currentCategory = document.querySelector('#shop-categories button.active').getAttribute('data-category');
+            renderShop(currentCategory);
+        }
+    }
+};
+
 function renderShop(category) {
     const container = document.getElementById('shop-container');
     container.innerHTML = '';
     const user = gameState.loggedInUser;
     
-    // Ключи для данных в объекте пользователя
     const unlockedKey = `unlocked${category.charAt(0).toUpperCase() + category.slice(1)}`;
     const currentKey = `current${category.charAt(0).toUpperCase() + category.slice(1)}`;
 
@@ -314,8 +355,12 @@ function renderShop(category) {
         }
 
         let preview = '';
-        if (category === 'colors') {
-            preview = `<div class="color-preview" style="background-color: ${item.id};"></div>`;
+        if (category === 'strokes') {
+            // Предпросмотр обводки использует текущий цвет игрока и обводку товара
+            preview = `<div class="stroke-preview" style="background-color: ${user.currentColor}; border: 3px solid ${item.id};"></div>`;
+        } else if (category === 'ships') {
+            // Предпросмотр корабля
+            preview = `<div class="ship-preview" style="background-color: ${user.currentColor};"></div>`;
         }
 
         div.innerHTML = `
@@ -330,9 +375,8 @@ function renderShop(category) {
 async function selectItem(category, itemId) {
     const fieldMap = {
         skins: 'currentSkin',
-        colors: 'currentColor',
-        strokes: 'currentStroke',
-        ships: 'currentShipSkin'
+        strokes: 'currentStroke', 
+        ships: 'currentShipSkin' 
     };
     const fieldName = fieldMap[category];
     
@@ -342,7 +386,6 @@ async function selectItem(category, itemId) {
     const data = await updateUserOnServer(updates);
 
     if (data) {
-        // Обновление настроек игрока уже происходит внутри updateUserOnServer
         renderShop(category);
     }
 }
@@ -355,24 +398,29 @@ async function buyItem(category, itemId, cost) {
     }
 
     const unlockedKey = `unlocked${category.charAt(0).toUpperCase() + category.slice(1)}`;
-    const newUnlockedList = [...user[unlockedKey], itemId];
     
-    // В Sequelize статистика - это плоские поля: diamonds, coins
+    const currentList = user[unlockedKey] || [];
+    if (currentList.includes(itemId)) {
+        alert("Уже куплено!");
+        return;
+    }
+    
+    const newUnlockedList = [...currentList, itemId];
+    
     const updates = {
-        coins: user.stats.coins - cost, // Обновляем плоское поле 'coins'
+        coins: user.stats.coins - cost, 
         [unlockedKey]: newUnlockedList
     };
 
     const data = await updateUserOnServer(updates);
 
     if (data) {
-        // Обновление UI и магазина
         renderShop(category);
     }
 }
 
 
-// --- Логика Лидерборда (ИСПРАВЛЕНО) ---
+// --- Логика Лидерборда ---
 
 window.openLeaderboard = async () => {
     showScreen('leaderboard-screen');
@@ -393,7 +441,6 @@ window.openLeaderboard = async () => {
         return;
     }
 
-    // data - это массив объектов с полями: username, diamonds, coins (возвращается сервером)
     data.forEach((entry, index) => {
         const row = tbody.insertRow();
         row.innerHTML = `
@@ -406,15 +453,32 @@ window.openLeaderboard = async () => {
 };
 
 
-// --- Основная Игровая Логика (Отрисовка и Обновление) ---
+// --- Основная Игровая Логика ---
 
 function drawPlayer() {
     if (!ctx) return;
+    
     ctx.fillStyle = gameState.player.color;
     ctx.strokeStyle = gameState.player.stroke;
     ctx.lineWidth = 2;
-    ctx.fillRect(gameState.player.x, gameState.player.y, gameState.player.size, gameState.player.size);
-    ctx.strokeRect(gameState.player.x, gameState.player.y, gameState.player.size, gameState.player.size);
+    
+    // Режим корабля (в воздухе)
+    if (gameState.player.y + gameState.player.size < groundY) {
+        
+        // Упрощенная отрисовка корабля
+        ctx.beginPath();
+        ctx.moveTo(gameState.player.x, gameState.player.y + gameState.player.size / 2);
+        ctx.lineTo(gameState.player.x + gameState.player.size, gameState.player.y);
+        ctx.lineTo(gameState.player.x + gameState.player.size, gameState.player.y + gameState.player.size);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        
+    } else {
+        // Режим квадрата (на земле)
+        ctx.fillRect(gameState.player.x, gameState.player.y, gameState.player.size, gameState.player.size);
+        ctx.strokeRect(gameState.player.x, gameState.player.y, gameState.player.size, gameState.player.size);
+    }
 }
 
 function drawLevel() {
@@ -466,7 +530,7 @@ function updateGame() {
                 player.y < obj.y + obj.h &&
                 player.y + player.size > obj.y
             ) {
-                if (obj.type === 'spike') {
+                if (obj.type === 'spike' || obj.type === 'block') { 
                     player.isDead = true;
                     gameOver();
                     return;
@@ -475,20 +539,21 @@ function updateGame() {
         }
     }
     
-    // 4. Движение уровня (горизонтальное)
+    // 4. Движение уровня 
     if (gameState.levelData) {
         const levelSpeed = 5;
         gameState.levelData.objects.forEach(obj => {
             obj.x -= levelSpeed;
         });
 
-        // Обновление прогресса
-        // (Сложная логика прогресса для примера опущена, делаем простое приближение)
-        const progress = Math.min(100, (5000 - gameState.levelData.objects.reduce((max, obj) => Math.max(max, obj.x), 0)) / 50);
-        document.getElementById('progress-bar').style.width = `${progress}%`;
-        document.getElementById('progress-percent').textContent = `${Math.floor(progress)}%`;
+        const totalLength = gameState.levelData.length;
+        const lastObjectX = gameState.levelData.objects[gameState.levelData.objects.length - 1]?.x || 0;
+        const currentProgress = Math.min(100, Math.max(0, 100 * (1 - lastObjectX / totalLength)));
+        
+        document.getElementById('progress-bar').style.width = `${currentProgress}%`;
+        document.getElementById('progress-percent').textContent = `${Math.floor(currentProgress)}%`;
 
-        if (progress >= 100) {
+        if (currentProgress >= 99) {
             levelComplete();
         }
     }
@@ -530,7 +595,6 @@ let lastTime = 0;
 function gameLoop(timestamp) {
     if (!gameState.isRunning || gameState.isPaused) return;
 
-    // Ограничиваем частоту кадров (60 FPS)
     const deltaTime = timestamp - lastTime;
     if (deltaTime < 1000 / 60) {
         requestAnimationFrame(gameLoop);
@@ -538,33 +602,33 @@ function gameLoop(timestamp) {
     }
     lastTime = timestamp;
 
-    // Очистка
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Отрисовка
     drawLevel();
     drawPlayer();
-
-    // Обновление
     updateGame();
 
-    // Следующий кадр
     requestAnimationFrame(gameLoop);
 }
 
 // --- Обработчики Ввода ---
 
 function playerJump() {
-    if (!gameState.isRunning || gameState.isPaused || gameState.player.isJumping) return;
-    if (gameState.player.y + gameState.player.size >= groundY) { // Проверка, что стоит на земле
+    if (!gameState.isRunning || gameState.isPaused) return;
+    
+    if (gameState.player.y + gameState.player.size >= groundY) {
+        // На земле (Cube Mode)
         gameState.player.velocityY = gameState.player.jumpPower;
         gameState.player.isJumping = true;
+    } else {
+        // В воздухе (Ship Mode)
+        gameState.player.velocityY = gameState.player.jumpPower * 0.7;
     }
 }
 
 document.addEventListener('keydown', (e) => {
     if (gameState.currentScreen === 'game-ui' && gameState.isRunning) {
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            e.preventDefault(); 
             playerJump();
         } else if (e.code === 'Escape') {
             pauseGame();
@@ -581,7 +645,6 @@ document.addEventListener('click', (e) => {
 // --- Инициализация ---
 document.addEventListener('DOMContentLoaded', () => {
     showScreen('login-screen');
-    // Убедитесь, что контекст инициализирован, если Canvas найден
     if (canvas && !ctx) {
         ctx = canvas.getContext('2d');
     }

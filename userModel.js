@@ -43,20 +43,20 @@ const User = sequelize.define('User', {
         type: DataTypes.BOOLEAN,
         defaultValue: false
     },
-    // Stats
+    // Stats (Плоская структура для Sequelize)
     diamonds: { type: DataTypes.INTEGER, defaultValue: 0 },
     coins: { type: DataTypes.INTEGER, defaultValue: 0 },
     
-    // Current Skins
+    // Current Settings
     currentSkin: { type: DataTypes.STRING, defaultValue: 'line' },
     currentColor: { type: DataTypes.STRING, defaultValue: '#00d2ff' }, 
-    currentStroke: { type: DataTypes.STRING, defaultValue: '#000000' },
-    currentShipSkin: { type: DataTypes.STRING, defaultValue: 'ship_default' },
+    currentStroke: { type: DataTypes.STRING, defaultValue: '#000000' }, 
+    currentShipSkin: { type: DataTypes.STRING, defaultValue: 'ship_default' }, 
     
-    // Unlocked Skins: Используем TEXT с геттерами/сеттерами для хранения JSON-массива
+    // Unlocked Skins (Хранение JSON-массивов в TEXT поле)
     unlockedSkins: { 
         type: DataTypes.TEXT, 
-        defaultValue: JSON.stringify(['default']),
+        defaultValue: JSON.stringify(['line']),
         get() { return stringToArray(this.getDataValue('unlockedSkins')); },
         set(value) { this.setDataValue('unlockedSkins', arrayToString(value)); }
     },
@@ -68,13 +68,13 @@ const User = sequelize.define('User', {
     },
     unlockedStrokes: { 
         type: DataTypes.TEXT, 
-        defaultValue: JSON.stringify(['#000000']),
+        defaultValue: JSON.stringify(['#000000']), 
         get() { return stringToArray(this.getDataValue('unlockedStrokes')); },
         set(value) { this.setDataValue('unlockedStrokes', arrayToString(value)); }
     },
     unlockedShipSkins: { 
         type: DataTypes.TEXT, 
-        defaultValue: JSON.stringify(['basic_ship']),
+        defaultValue: JSON.stringify(['ship_default']), 
         get() { return stringToArray(this.getDataValue('unlockedShipSkins')); },
         set(value) { this.setDataValue('unlockedShipSkins', arrayToString(value)); }
     }
